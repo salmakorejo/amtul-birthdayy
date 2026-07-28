@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday Amtul! 🎂✨</title>
+    <!-- Canvas Confetti Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Outfit:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #ffedee 0%, #fde2e4 40%, #ffcad4 100%);
+            --card-bg: rgba(255, 255, 255, 0.75);
+            --card-border: rgba(255, 255, 255, 0.9);
+            --primary: #ff4b72;
+            --primary-hover: #e03258;
+            --text-dark: #3a2e39;
+            --text-muted: #8c7385;
+            --shadow-soft: 0 15px 35px rgba(230, 100, 130, 0.15);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-dark);
+            min-height: 100vh;
+            overflow-x: hidden;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        /* Floating Doodles / Background Emojis */
+        .floating-bg-item {
+            position: fixed;
+            pointer-events: none;
+            z-index: 0;
+            animation: floatSlow 6s ease-in-out infinite alternate;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.06));
+        }
+
+        @keyframes floatSlow {
+            0% { transform: translateY(0px) rotate(0deg); }
+            100% { transform: translateY(-18px) rotate(6deg); }
+        }
+
+        /* Fixed Tweety Sticker */
+        .tweety-sticker {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            width: 90px;
+            z-index: 100;
+            animation: bounceTweety 3s ease-in-out infinite alternate;
+            filter: drop-shadow(0 8px 15px rgba(0,0,0,0.12));
+        }
+
+        @keyframes bounceTweety {
+            0% { transform: translateY(0) rotate(-3deg); }
+            100% { transform: translateY(-12px) rotate(4deg); }
+        }
+
+        /* Audio Floating Toggle */
+        .audio-control {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            background: white;
+            border: 2px solid #ffcad4;
+            border-radius: 50%;
+            width: 48px;
+            height: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 6px 16px rgba(0,0,0,0.08);
+            transition: all 0.3s ease;
+        }
+
+        .audio-control:hover {
+            transform: scale(1.08);
+            border-color: var(--primary);
+        }
+
+        /* Main Container & Stage Visibility */
+        .stage-container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1rem;
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .stage {
+            display: none;
+            width: 100%;
+            animation: fadeIn 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .stage.active {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px) scale(0.98); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* Glassmorphism Card Style */
+        .glass-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1.5px solid var(--card-border);
+            border-radius: 28px;
+            padding: 2.5rem 2rem;
+            box-shadow: var(--shadow-soft);
+            width: 100%;
+            text-align: center;
+            position: relative;
+            overflow: visible;
+        }
+
+        /* Typography */
+        h1, h2 {
+            font-family: 'Playfair Display', serif;
+            color: #2b1e2a;
+            margin-bottom: 0.8rem;
+        }
+
+        h1 { font-size: clamp(1.8rem, 4vw, 2.5rem); }
+        h2 { font-size: clamp(1.5rem, 3.5vw, 2.1rem); }
+
+        p {
+            font-size: clamp(0.95rem, 2vw, 1.1rem);
+            line-height: 1.6;
+            color: #5a4856;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Form Inputs & Buttons */
+        input[type="text"] {
+            width: 100%;
+            padding: 1rem 1.2rem;
+            border-radius: 16px;
+            border: 2px solid #f2c6ce;
+            background: rgba(255, 255, 255, 0.9);
+            font-size: 1.05rem;
+            font-family: inherit;
+            outline: none;
+            text-align: center;
+            transition: all 0.3s ease;
+            margin-bottom: 1.2rem;
+            color: var(--text-dark);
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(255, 75, 114, 0.15);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #ff5e83, #ff3b68);
+            color: white;
+            border: none;
+            padding: 0.9rem 2.2rem;
+            font-size: 1.05rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(255, 59, 104, 0.3);
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 25px rgba(255, 59, 104, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(235, 225, 230, 0.8);
+            color: #554452;
+            border: none;
+            padding: 0.9rem 2.2rem;
+            font-size: 1.05rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        /* Dodging Button Container */
+        .button-group {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 1.2rem;
+            margin-top: 1rem;
+            position: relative;
+            min-height: 60px;
+            flex-wrap: wrap;
+        }
+
+        .dodge-msg {
+            position: absolute;
+            bottom: -28px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--primary);
+            font-family: 'Caveat', cursive;
+            font-size: 1.2rem;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            white-space: nowrap;
+        }
+
+        /* STAGE 2: Interactive Cake */
+        .cake-wrapper {
+            position: relative;
+            margin: 2.5rem auto 1.5rem auto;
+            width: 220px;
+            height: 200px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+        }
+
+        .cake-tier-top {
+            width: 140px;
+            height: 60px;
+            background: linear-gradient(to bottom, #fff0f3, #ffd8e1);
+            border-radius: 16px 16px 8px 8px;
+            position: relative;
+            box-shadow: inset 0 -4px 0 rgba(0,0,0,0.05);
+            border: 2px solid #ffb6c1;
+        }
+
+        .cake-tier-bottom {
+            width: 200px;
+            height: 80px;
+            background: linear-gradient(to bottom, #ffcad4, #f4acb7);
+            border-radius: 16px 16px 12px 12px;
+            margin-top: -4px;
+            border: 2px solid #ff9ebb;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.06);
+        }
+
+        .candles-container {
+            position: absolute;
+            top: -38px;
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .candle {
+            width: 10px;
+            height: 40px;
+            background: repeating-linear-gradient(45deg, #fff, #fff 5px, #ff4b72 5px, #ff4b72 10px);
+            border-radius: 4px;
+            position: relative;
+            cursor: pointer;
+        }
+
+        .flame {
+            position: absolute;
+            top: -16px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 12px;
+            height: 18px;
+            background: radial-gradient(ellipse at bottom, #ffee55, #ff9900, #ff3300);
+            border-radius: 50% 50% 35% 35%;
+            filter: drop-shadow(0 0 8px #ff9900);
+            animation: flicker 0.6s infinite alternate ease-in-out;
+            transition: all 0.3s ease;
+        }
+
+        .flame.blown-out {
+            opacity: 0;
+            transform: translateX(-50%) scale(0.2);
+            pointer-events: none;
+        }
+
+        @keyframes flicker {
+            0% { transform: translateX(-50%) scale(1) rotate(-2deg); }
+            100% { transform: translateX(-50%) scale(1.1) rotate(2deg); }
+        }
+
+        /* Stage Navigation Dots */
+        .stage-dots {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 1.5rem;
+            justify-content: center;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #e0d0d8;
+            transition: all 0.3s ease;
+        }
+
+        .dot.active {
+            background: var(--primary);
+            width: 24px;
+            border-radius: 10px;
+        }
+
+        /* Flip Cards */
+        .flip-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1.2rem;
+            width: 100%;
+            margin-top: 1rem;
+        }
+
+        .flip-card {
+            background-color: transparent;
+            height: 190px;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .flip-card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            transform-style: preserve-3d;
+        }
+
+        .flip-card.flipped .flip-card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .flip-front, .flip-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            -webkit-backface-visibility: hidden;
+            backface-visibility: hidden;
+            border-radius: 20px;
+            padding: 1.2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+            border: 1.5px solid rgba(255,255,255,0.8);
+        }
+
+        .flip-front {
+            background: linear-gradient(135deg, #ffffff, #fff0f3);
+            color: var(--text-dark);
+        }
+
+        .flip-back {
+            background: linear-gradient(135deg, #ffcad4, #ffb3c1);
+            color: #3d2331;
+            transform: rotateY(180deg);
+        }
+
+        .flip-icon { font-size: 2.5rem; margin-bottom: 0.5rem; }
+        .flip-title { font-weight: 700; font-size: 1.05rem; color: #2b1e2a; }
+        .flip-text { font-size: 0.88rem; line-height: 1.45; color: #4a3443; }
+
+        /* Letter Styling */
+        .letter-card {
+            text-align: left;
+            max-height: 60vh;
+            overflow-y: auto;
+            padding: 2.2rem;
+            border-radius: 24px;
+            background: rgba(255, 255, 255, 0.85);
+            box-shadow: inset 0 0 15px rgba(255,200,210,0.3);
+            margin-bottom: 1.5rem;
+        }
+
+        .letter-card::-webkit-scrollbar { width: 6px; }
+        .letter-card::-webkit-scrollbar-thumb { background: #f4acb7; border-radius: 10px; }
+
+        .letter-p {
+            font-size: 1.02rem;
+            line-height: 1.7;
+            color: #4a3847;
+            margin-bottom: 1.2rem;
+        }
+
+        .letter-signature {
+            font-family: 'Caveat', cursive;
+            font-size: 1.8rem;
+            color: var(--primary);
+            text-align: right;
+            margin-top: 1.5rem;
+        }
+
+        .go-back-link {
+            display: inline-block;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            text-decoration: underline;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Floating Background Elements -->
+    <div class="floating-bg-item" style="top: 10%; left: 8%; font-size: 2.2rem;">🎂</div>
+    <div class="floating-bg-item" style="top: 15%; right: 10%; font-size: 2rem;">🎈</div>
+    <div class="floating-bg-item" style="top: 65%; left: 5%; font-size: 1.8rem;">🎁</div>
+    <div class="floating-bg-item" style="top: 75%; right: 8%; font-size: 2.2rem;">✨</div>
+
+    <!-- Tweety Bird Sticker -->
+    <div class="tweety-sticker">
+        <svg viewBox="0 0 100 100" width="100%" height="100%">
+            <circle cx="50" cy="45" r="32" fill="#FFDE38" />
+            <circle cx="40" cy="40" r="8" fill="#FFF"/>
+            <circle cx="60" cy="40" r="8" fill="#FFF"/>
+            <circle cx="42" cy="40" r="4" fill="#3B82F6"/>
+            <circle cx="62" cy="40" r="4" fill="#3B82F6"/>
+            <path d="M 45 52 Q 50 60 55 52 Z" fill="#FF9800"/>
+            <rect x="35" y="70" width="30" height="18" rx="4" fill="#FF80AB"/>
+            <rect x="40" y="64" width="20" height="8" rx="2" fill="#FFF"/>
+        </svg>
+    </div>
+
+    <!-- Music Toggle Button -->
+    <button class="audio-control" id="audioBtn" title="Toggle Music">
+        <span id="audioIcon" style="font-size: 1.3rem;">🎵</span>
+    </button>
+    <audio id="bgMusic" loop>
+        <source src="https://cdn.pixabay.com/download/audio/2022/05/27/audio_1808fbf07a.mp3?filename=happy-birthday-115386.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="stage-container">
+
+        <!-- STAGE 0: Password Gate -->
+        <div class="stage active" id="stage0">
+            <div class="glass-card">
+                <div style="font-size: 3rem; margin-bottom: 0.8rem;">🔒</div>
+                <h1>Shhh... Secret Door!</h1>
+                <p>Only the worthy may enter...</p>
+
+                <div style="background: rgba(255,255,255,0.6); padding: 0.8rem; border-radius: 12px; margin-bottom: 1.2rem; font-size: 0.95rem;">
+                    <strong>Hint:</strong> What is your <em>opposite</em>?
+                </div>
+
+                <input type="text" id="passwordInput" placeholder="Enter the secret word..." autocomplete="off">
+                <br>
+                <button class="btn-primary" onclick="checkPassword()">Unlock 🔑</button>
+                <p id="passwordError" style="color: #e63946; font-size: 0.88rem; margin-top: 0.8rem; display: none;">Oops! Wrong password. Think opposite! 😉</p>
+            </div>
+        </div>
+
+        <!-- STAGE 1: Interactive Fun Questions -->
+        <div class="stage" id="stage1">
+            <!-- Q1 -->
+            <div class="glass-card" id="q1Card">
+                <div style="font-size: 3.2rem; margin-bottom: 0.5rem;">🤔</div>
+                <h2>Do you know today is your birthday, AMTUL?</h2>
+                <div class="button-group">
+                    <button class="btn-primary" onclick="nextQuestion(2)">YES! 🎂</button>
+                    <button class="btn-secondary dodge-btn" id="q1NoBtn" onmouseover="dodgeButton(this, 'q1Msg')" onclick="dodgeButton(this, 'q1Msg')">NO</button>
+                    <span class="dodge-msg" id="q1Msg">Too slow! 😆</span>
+                </div>
+            </div>
+
+            <!-- Q2 -->
+            <div class="glass-card" id="q2Card" style="display: none;">
+                <div style="font-size: 3.2rem; margin-bottom: 0.5rem;">💖</div>
+                <h2>Do you love me?</h2>
+                <div class="button-group">
+                    <button class="btn-primary" onclick="nextQuestion(3)">YES! 💖</button>
+                    <button class="btn-secondary dodge-btn" id="q2NoBtn" onmouseover="dodgeButton(this, 'q2Msg')" onclick="dodgeButton(this, 'q2Msg')">NO</button>
+                    <span class="dodge-msg" id="q2Msg">Keep trying! 🤪</span>
+                </div>
+                <span class="go-back-link" onclick="nextQuestion(1)">← Go Back</span>
+            </div>
+
+            <!-- Q3 -->
+            <div class="glass-card" id="q3Card" style="display: none;">
+                <div style="font-size: 3.2rem; margin-bottom: 0.5rem;">👑</div>
+                <h2>If you love me, then choose between:</h2>
+                <div class="button-group">
+                    <button class="btn-primary" onclick="finishStage1()">SALMA (ME) 👑</button>
+                    <button class="btn-secondary dodge-btn" id="jkBtn" onmouseover="dodgeButton(this, 'q3Msg')" onclick="dodgeButton(this, 'q3Msg')">Jungkook</button>
+                    <span class="dodge-msg" id="q3Msg">Nice try, SALMA wins! 😜</span>
+                </div>
+                <span class="go-back-link" onclick="nextQuestion(2)">← Go Back</span>
+            </div>
+
+            <!-- Victory Card -->
+            <div class="glass-card" id="qVictoryCard" style="display: none;">
+                <div style="font-size: 3.5rem; margin-bottom: 0.5rem;">🥰</div>
+                <h2>Aww, you DO love me!</h2>
+                <p>Now let the REAL celebration begin...</p>
+                <button class="btn-primary" onclick="goToStage(2)">Proceed to Cake 🍰</button>
+            </div>
+        </div>
+
+        <!-- STAGE 2: Interactive Cake & Candles -->
+        <div class="stage" id="stage2">
+            <div class="glass-card">
+                <h2>Make a wish & blow out the candles! 🕯️</h2>
+                <p id="candleStatus">Click on the flames or blow into your mic!</p>
+
+                <div class="cake-wrapper">
+                    <div class="candles-container">
+                        <div class="candle" onclick="blowCandle(this)"><div class="flame"></div></div>
+                        <div class="candle" onclick="blowCandle(this)"><div class="flame"></div></div>
+                        <div class="candle" onclick="blowCandle(this)"><div class="flame"></div></div>
+                        <div class="candle" onclick="blowCandle(this)"><div class="flame"></div></div>
+                        <div class="candle" onclick="blowCandle(this)"><div class="flame"></div></div>
+                    </div>
+                    <div class="cake-tier-top"></div>
+                    <div class="cake-tier-bottom"></div>
+                </div>
+
+                <div style="margin-top: 1.5rem; display: flex; flex-direction: column; gap: 10px; align-items: center;">
+                    <button class="btn-primary" id="micBtn" onclick="initMic()">🎤 Blow into Mic</button>
+                    <button class="btn-primary" id="nextStage2Btn" style="display: none;" onclick="goToStage(3)">Continue to Graduation Wishes 🎓</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- STAGE 3: Graduation Wishes -->
+        <div class="stage" id="stage3">
+            <div class="glass-card">
+                <div style="font-size: 3.5rem; margin-bottom: 0.5rem;">🎓</div>
+                <h2>Congratulations, Graduate!</h2>
+                <p style="font-weight: 600; color: var(--primary);">You Did It! 🎓✨</p>
+                <p>Watching you complete your degree fills my heart with so much pride! All those late nights, endless assignments, and exams... you conquered them all with grace!</p>
+                <p>Wishing you immense luck, soaring confidence, and swift success in landing your <strong>dream job</strong>! 💼🌟</p>
+                <button class="btn-primary" onclick="goToStage(4)">Read Duas & Blessings 🤲</button>
+            </div>
+        </div>
+
+        <!-- STAGE 4: Duas Flip Cards -->
+        <div class="stage" id="stage4">
+            <div class="glass-card">
+                <h2>Duas & Heartfelt Blessings 🤲</h2>
+                <p>Tap each card to flip and read:</p>
+
+                <div class="flip-grid">
+                    <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="flip-card-inner">
+                            <div class="flip-front"><div class="flip-icon">😊</div><div class="flip-title">Joy & Peace</div></div>
+                            <div class="flip-back"><div class="flip-text">Praying for endless contentment, laughter, and lifelong happiness. 🌸</div></div>
+                        </div>
+                    </div>
+                    <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="flip-card-inner">
+                            <div class="flip-front"><div class="flip-icon">💼</div><div class="flip-title">Success & Dream Job</div></div>
+                            <div class="flip-back"><div class="flip-text">Praying that Allah opens doors to high achievements in your career. 🚀</div></div>
+                        </div>
+                    </div>
+                    <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="flip-card-inner">
+                            <div class="flip-front"><div class="flip-icon">🌿</div><div class="flip-title">Health & Long Life</div></div>
+                            <div class="flip-back"><div class="flip-text">Praying for abundant health, strength, and continuous well-being. ✨</div></div>
+                        </div>
+                    </div>
+                    <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="flip-card-inner">
+                            <div class="flip-front"><div class="flip-icon">💍</div><div class="flip-title">Life Partner</div></div>
+                            <div class="flip-back"><div class="flip-text">Warm prayers for a loving, understanding life partner who cherishes you forever. 💖</div></div>
+                        </div>
+                    </div>
+                    <div class="flip-card" onclick="this.classList.toggle('flipped')">
+                        <div class="flip-card-inner">
+                            <div class="flip-front"><div class="flip-icon">🛡️</div><div class="flip-title">Divine Protection</div></div>
+                            <div class="flip-back"><div class="flip-text">Praying for Allah's protection from all harm and evil. 🤲</div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <br>
+                <button class="btn-primary" onclick="goToStage(5)">Read Final Letter ✉️</button>
+            </div>
+        </div>
+
+        <!-- STAGE 5: Final Heartfelt Letter -->
+        <div class="stage" id="stage5">
+            <div class="glass-card">
+                <h2>To My Dearest Amtul 💌</h2>
+                
+                <div class="letter-card">
+                    <p class="letter-p">To my incredible cousin: happy birthday. Thank you for years of shared memories, inside jokes, and unconditional friendship. You’re the best! So glad you’re my cousin!</p>
+                    <p class="letter-p">Wishing the best birthday to my cousin! Thank you for being someone I can always count on, no matter how much time passes. Love you!</p>
+                    <p class="letter-p">Happy birthday! You’ve been there through every stage of my life, and I hope to be there through every stage of yours. Grateful for you!</p>
+                    <p class="letter-p">Being Mama's daughter and 2 years older than me, you have always been my childhood partner-in-crime and best friend. From our cherished childhood games to all those fun cousin movie nights staying up late together—those memories are priceless!</p>
+                    <p class="letter-p">You are my ultimate safe haven and emotional support where everything can be shared without fear of judgment. Celebrating your Graduation today, I pray Allah grants you your dream job and fulfills all these warm Duas!</p>
+                    <div class="letter-signature">With all my love,<br>Salma 💕</div>
+                </div>
+
+                <button class="btn-primary" onclick="replayCelebration()">Replay Celebration 🎉</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Audio Toggle
+        const bgMusic = document.getElementById('bgMusic');
+        const audioBtn = document.getElementById('audioBtn');
+        const audioIcon = document.getElementById('audioIcon');
+        let isPlaying = false;
+
+        audioBtn.addEventListener('click', () => {
+            if (isPlaying) {
+                bgMusic.pause();
+                audioIcon.textContent = '🔇';
+                isPlaying = false;
+            } else {
+                bgMusic.play().then(() => {
+                    audioIcon.textContent = '🎵';
+                    isPlaying = true;
+                });
+            }
+        });
+
+        // Stage Switcher
+        function goToStage(num) {
+            document.querySelectorAll('.stage').forEach(s => s.classList.remove('active'));
+            document.getElementById('stage' + num).classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Password Logic
+        function checkPassword() {
+            const val = document.getElementById('passwordInput').value.trim().toLowerCase();
+            if (val === 'lutma') {
+                confetti({ particleCount: 100, spread: 70 });
+                goToStage(1);
+            } else {
+                document.getElementById('passwordError').style.display = 'block';
+            }
+        }
+
+        // Dodging Buttons
+        function dodgeButton(btn, msgId) {
+            const x = Math.random() * 160 - 80;
+            const y = Math.random() * 100 - 50;
+            btn.style.transform = `translate(${x}px, ${y}px)`;
+            if (msgId) {
+                const msg = document.getElementById(msgId);
+                msg.style.opacity = '1';
+                setTimeout(() => msg.style.opacity = '0', 1500);
+            }
+        }
+
+        function nextQuestion(q) {
+            document.getElementById('q1Card').style.display = q === 1 ? 'block' : 'none';
+            document.getElementById('q2Card').style.display = q === 2 ? 'block' : 'none';
+            document.getElementById('q3Card').style.display = q === 3 ? 'block' : 'none';
+        }
+
+        function finishStage1() {
+            document.getElementById('q3Card').style.display = 'none';
+            document.getElementById('qVictoryCard').style.display = 'block';
+            confetti({ particleCount: 80 });
+        }
+
+        // Candle Blow Logic
+        let blown = 0;
+        function blowCandle(el) {
+            const f = el.querySelector('.flame');
+            if (f && !f.classList.contains('blown-out')) {
+                f.classList.add('blown-out');
+                blown++;
+                if (blown >= 5) {
+                    document.getElementById('candleStatus').textContent = 'All candles blown out! 🎉✨';
+                    document.getElementById('nextStage2Btn').style.display = 'inline-block';
+                    confetti({ particleCount: 150, spread: 90 });
+                }
+            }
+        }
+
+        // Microphone Detection
+        async function initMic() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                const ctx = new AudioContext();
+                const mic = ctx.createMediaStreamSource(stream);
+                const analyser = ctx.createAnalyser();
+                mic.connect(analyser);
+                const data = new Uint8Array(analyser.frequencyBinCount);
+
+                document.getElementById('micBtn').textContent = '🎙️ Listening... Blow now!';
+
+                function detect() {
+                    analyser.getByteFrequencyData(data);
+                    let sum = data.reduce((a, b) => a + b, 0);
+                    if (sum / data.length > 40) {
+                        const unblown = document.querySelectorAll('.flame:not(.blown-out)');
+                        if (unblown.length > 0) blowCandle(unblown[0].parentElement);
+                    }
+                    if (blown < 5) requestAnimationFrame(detect);
+                }
+                detect();
+            } catch (e) {
+                alert('Mic access denied or unavailable. Tap on the flames to blow them out!');
+            }
+        }
+
+        function replayCelebration() {
+            confetti({ particleCount: 200, spread: 100 });
+        }
+    </script>
+</body>
+</html>
